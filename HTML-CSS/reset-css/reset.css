@@ -1,0 +1,13 @@
+/* 課題共通の余白。学習用のCSSから上書きしやすいようにする。 */
+:where(
+  body,
+  h1, h2, h3, h4, h5, h6,
+  p, blockquote, figure, dl, dd, ul, ol, menu
+) {
+  margin: 0;
+}
+
+/* フォームの文字はページの書体と大きさにそろえる。 */
+:where(button, input, select, textarea) {
+  font: inherit;
+}

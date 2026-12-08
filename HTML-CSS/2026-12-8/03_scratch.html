@@ -2,6 +2,7 @@
 <html lang="ja">
   <head>
     <meta charset="utf-8" />
+    <link rel="stylesheet" href="../reset-css/reset.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>第03問 一から書く用</title>
     <script
@@ -13,25 +14,28 @@
       data-no-section-links
     ></script>
   </head>
+  <style>
+    a {
+      color: rgb(60, 15, 102);
+    }
+  </style>
   <body>
     <!-- 指定する id。大見出し「公園の案内」は park-guide、入口は entrance、遊具は playground、休憩所は rest-area。 -->
-  <!-- 判定：一部正解
-    6本すべてでページ内を移動できました。上部の3本は小見出しへ、残りの3本は大見出しへ戻れます。
-    各小見出しの直後に短い説明の段落がなく、リンクはブラウザー既定の青です。「休憩所」には移動できますが、id は指定の rest-area と異なります。
-    ヒント。小見出し、説明、戻るリンクの順になっているか1か所ずつ見ましょう。リンク先の名前を見直したら、クリックして対応する見出しに着くか再確認します。
-    復習問題。h2（小見出し）、p（説明）、a・href・id（ページ内の移動）を使い、「トイレ」の案内を追加します。小見出しの id は restroom。上部からここへ移動でき、説明の直後のリンクから大見出しへ戻れることを確認しましょう。
-  -->
+  <!-- 添削は FEEDBACK.md の第3問・一から書く用。 -->
   <a href="#entrance">入口</a>
   <a href="#playground">遊具</a>
-  <a href="#reset-area">休憩所</a>
+  <a href="#rest-area">休憩所</a>
 
   <h1 id="park-guide">公園の案内</h1>
   
   <h2 id="entrance">入口</h2>
+  <p>公園の入口は正門です。</p>
   <a href="#park-guide">公園案内へ戻る</a>
   <h2 id="playground">遊具</h2>
+  <p>すべり台とブランコがあります。</p>
   <a href="#park-guide">公園案内へ戻る</a>
-  <h2 id="reset-area">休憩所</h2>
+  <h2 id="rest-area">休憩所</h2>
+  <p>ベンチで休憩できます。</p>
   <a href="#park-guide">公園案内へ戻る</a>
   </body>
 </html>
