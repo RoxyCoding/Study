@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+  <script src="exercise-navigation.js" defer></script>
+</head>
+<!-- 判定：一部正解
+  大見出し、昼食、おやつを見出しの階層で表せています。
+  現在は小見出しが青紫色になります。要件は3つの段落だけを濃い緑色にすることです。
+  段落を用意したら、CSSのセレクターがどの要素に効くか確認しましょう。
+  style 要素は head の中にまとめると、文書の設定と本文を区別しやすくなります。
+-->
+<style>
+    p {
+        color: rgb(65, 58, 117);
+    }
+</style>
+<body>
+    <!-- 大見出しの表記「今日の献立」は要件を満たしています。
+      「夕食」の小見出しと、昼食・おやつ・夕食それぞれの品名の段落が必要です。
+      各小見出しの直後に、対応する品名の段落が1つあるか確認しましょう。
+    -->
+    <h1>今日の献立</h1>
+    <p>昼食</p>
+    <p>おやつ</p>
+</body>
+</html>
