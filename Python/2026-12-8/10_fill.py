@@ -6,3 +6,6 @@ for number in numbers:
         pass
 
 print(total)
+
+# 小問2 TODO 負の値だけを合計する（README.md の条件を参照）
+# 小問3 TODO 正の値の件数を数える（README.md の条件を参照）

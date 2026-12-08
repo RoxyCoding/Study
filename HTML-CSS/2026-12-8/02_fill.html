@@ -10,7 +10,13 @@
         font-weight: bold;
       }
     </style>
-    <script src="../exercise-navigation.js" defer data-previous="01_fill.html" data-alternate="02_scratch.html" data-next="03_fill.html"></script>
+    <script
+      src="../exercise-navigation.js"
+      defer
+      data-previous="01_fill.html"
+      data-alternate="02_scratch.html"
+      data-next="02_scratch.html"
+    ></script>
   </head>
   <body>
     <h1>遠足の準備</h1>
@@ -22,6 +28,12 @@
       <li class="font-weight">雨具</li>
     </ul>
     <!-- TODO: 当日の手順をリストにする -->
+    <!-- 判定：一部正解
+      持ち物の3項目が箇条書きになり、「雨具」だけが太字になっています。
+      手順の文と順番は合っていますが、Chromeでは1、2の番号が付きません。それぞれが別々の箇条書きになり、項目を示す要素もありません。
+      ヒント。親になるリストには「番号付きかどうか」、中に入る要素には「項目の境界」という別々の役割があります。
+      復習問題。ol（番号付きリスト）と li（項目）を使い、このファイルの末尾に「避難の手順」を追加します。「出口を確認する」「集合場所へ進む」が1、2の順に表示されることを確認しましょう。
+    -->
     <h2>当日の手順</h2>
     <ul class="ol">
       教室に集合する

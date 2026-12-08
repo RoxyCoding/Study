@@ -12,7 +12,7 @@
       defer
       data-previous="02_fill.html"
       data-alternate="03_scratch.html"
-      data-next="04_fill.html"
+      data-next="03_scratch.html"
       data-no-section-links
     ></script>
   </head>
@@ -20,6 +20,12 @@
     <h1>駅の案内</h1>
     <!-- TODO: 2つの見出しに移動できるリンクを追加する -->
 
+    <!-- 判定：一部正解
+      2本ともクリックすると、対応する移動先に移ることをChromeで確認しました。
+      「のりば」の移動先に使っている h は、HTMLの見出し要素ではありません。2本とも、リンクの色はブラウザー既定の青でした。
+      ヒント。「改札」と「のりば」の見出しの階層を見比べてみましょう。色はリンクを選択し、開発者ツールで文字色を確認できます。
+      復習問題。a・href（リンクとリンク先）、id（移動先）、color（文字色）を使い、「バス停へ」のリンクを追加します。移動先は小見出し「バス停」で id は bus-stop、リンクのクラス名は bus-link とし、そのリンクだけを濃い紫にします。
+    -->
     <a href="#kaisatu">改札へ</a>
     <a href="#noriba">のりばへ</a>
     <h2 id="kaisatu">改札</h2>

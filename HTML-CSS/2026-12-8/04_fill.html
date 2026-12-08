@@ -1,20 +1,50 @@
 <!doctype html>
 <html lang="ja">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>返却期限のメモ</title>
   <style>
     /* TODO: 問題文の条件に合わせてスタイルを書く */
+    .note {
+      border: 2px solid black;
+      width: 240px;
+      margin: 16px;
+      padding: 24px;
+    }
+
+    .urgent-note {
+      margin-top: 12px;
+      margin-right: 16px;
+      border: 3px solid black;
+      width: 200px;
+      padding: 12px;
+    }
   </style>
-  <script src="../exercise-navigation.js" defer data-previous="03_fill.html" data-alternate="04_scratch.html" data-next="05_fill.html"></script>
+  <script src="../exercise-navigation.js" defer data-previous="03_fill.html" data-alternate="04_scratch.html"
+    data-next="04_scratch.html"></script>
 </head>
+
 <body>
+  <!-- 小問1から順に取り組む。小問2「別の寸法のメモ」、小問3「メモ同士の間隔」の条件は README.md を参照。 -->
   <!-- 指定するクラス名。返却期限のメモは note。 -->
   <h1>返却期限のメモ</h1>
+  <!-- 判定：一部正解
+    小問1は一部達成。返却期限のメモに2pxの実線があります。枠を含む横幅は292px（指定240px）、内側余白は全辺24px（指定16px）、外側余白は全辺16px（指定は右だけ24px）でした。
+    小問2は一部達成。メモを正しい位置に追加し、3pxの実線と内側余白12pxが設定できています。枠を含む横幅は230px（指定200px）でした。
+    小問3は一部達成。下のメモの上の外側余白は12px、右は16pxでした。枠から枠までの実際の隙間は16pxです。上のメモの下にも16pxの外側余白があります。
+    ヒント。ボックスモデルで、幅として指定した数値が内容だけの横幅なのか、内側余白と枠線を含む横幅なのかを見比べましょう。隙間は下のメモだけでなく、上のメモの下側も確認します。
+    復習問題。width（横幅）、padding（内側の余白）、border（枠線）、box-sizing（横幅に含める範囲）を使い、下に「返却前にしおりを外す」というメモを追加します。クラス名は return-tip。枠を含む横幅180px、内側余白は全辺10px、枠線は全辺2pxの実線にします。
+  -->
   <div class="note">
     <p>貸出期限は金曜日です。</p>
   </div>
+  <div class="urgent-note">
+    <p>返却期限を過ぎた本は窓口へ</p>
+  </div>
   <p>返却場所は1階のカウンターです。</p>
+
 </body>
+
 </html>

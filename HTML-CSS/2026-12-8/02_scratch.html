@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>第02問 一から書く用</title>
-  <script src="exercise-navigation.js" defer></script>
+  <script src="../exercise-navigation.js" defer data-previous="01_scratch.html" data-alternate="02_fill.html" data-next="03_fill.html"></script>
   <style>
 .font-weight {
         font-weight: bold;
@@ -12,6 +12,12 @@
   </style>
 </head>
 <body>
+  <!-- 判定：一部正解
+    大見出しと道具の箇条書きがあり、手順の2番目と3番目だけが同じクラスで太字になっています。
+    Chromeでは手順の番号が付きません。現在は個々の手順を囲む側のタグが使われていて、手順全体が番号付きリストになっていません。
+    ヒント。手順と道具の部分を見比べ、リスト全体を囲む要素と、一つひとつの項目を表す要素はそれぞれいくつ必要か考えてみましょう。
+    復習問題。ol（番号付きリスト）、li（項目）、class と font-weight（文字の太さ）を使い、「工作後の片付け」に「紙を集める」「机を拭く」「道具を戻す」の番号付き手順を追加します。1番目と3番目にだけクラス cleanup-emphasis を付けて太字にします。
+  -->
   <h1>工作の準備</h1>
   <ul>
     <ol>台紙を切る</ol>
