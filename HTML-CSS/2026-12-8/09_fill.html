@@ -4,19 +4,57 @@
   <meta charset="utf-8">
   <link rel="stylesheet" href="../reset-css/reset.css">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>見学会の申し込み</title>
-  <style>
-    /* TODO: 問題文の条件に合わせてスタイルを書く */
-  </style>
+  <title>第09問 ラベル付きフォーム</title>
+  <link rel="stylesheet" href="09_fill.css">
   <script src="../exercise-navigation.js" defer data-previous="08_fill.html" data-alternate="09_scratch.html" data-next="09_scratch.html"></script>
 </head>
 <body>
-  <!-- 小問1から順に取り組む。小問2「任意の入力欄を加える」、小問3「任意の予備メールを加える」の条件は README.md を参照。 -->
-  <!-- 指定する id。氏名の入力欄は full-name、メールアドレスの入力欄は email。 -->
-  <h1>見学会の申し込み</h1>
-  <form>
-    <!-- TODO: ラベルと入力欄を追加する -->
-    <button type="submit">申し込む</button>
-  </form>
+  <!-- 各大問の条件と確認方法は README.md を参照。 -->
+  <h1>ラベル付きフォーム</h1>
+
+  <!-- 大問1 -->
+  <section>
+    <h2>氏名のラベルを入力欄につなぐ</h2>
+    <form class="visit-form">
+      <!-- 問題文で指定したラベルと入力欄をここに追加する。 -->
+      <button type="submit">申し込む</button>
+    </form>
+  </section>
+
+  <!-- 大問2 -->
+  <section>
+    <h2>メール欄を必須にする</h2>
+    <form class="email-form">
+      <!-- 問題文で指定したラベルと入力欄をここに追加する。 -->
+      <button type="submit">登録する</button>
+    </form>
+  </section>
+
+  <!-- 大問3 -->
+  <section>
+    <h2>任意の備考欄を作る</h2>
+    <form class="note-form">
+      <!-- 問題文で指定したラベルと入力欄をここに追加する。 -->
+      <button type="submit">確かめる</button>
+    </form>
+  </section>
+
+  <!-- 大問4 -->
+  <section>
+    <h2>同伴者用の数値欄を追加する</h2>
+    <form class="count-form">
+      <!-- 問題文で指定したラベルと入力欄をここに追加する。 -->
+      <button type="submit">確認する</button>
+    </form>
+  </section>
+
+  <!-- 大問5 -->
+  <section>
+    <h2>Tabキーで移動した欄に青い輪郭を付ける</h2>
+    <form class="focus-form">
+      <!-- 問題文で指定したラベルと入力欄をここに追加する。 -->
+      <button type="submit">照会する</button>
+    </form>
+  </section>
 </body>
 </html>
