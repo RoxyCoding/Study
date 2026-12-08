@@ -1,13 +1,11 @@
 (() => {
-  const page = /\/(\d{2})_(fill|scratch)\.html$/.exec(location.pathname);
+  const page = /\/(\d+)_(fill|scratch)\.html$/.exec(location.pathname);
   if (!page) return;
 
   const [, number, format] = page;
-  const exercise = Number(number);
-  const lastExercise = 10;
+  const { previous, alternate, next, noSectionLinks } = document.currentScript.dataset;
   const otherFormat = format === 'fill' ? 'scratch' : 'fill';
   const formatLabel = { fill: '穴埋め用', scratch: '一から書く用' };
-  const fileName = (value, kind) => `${String(value).padStart(2, '0')}_${kind}.html`;
 
   const host = document.createElement('exercise-navigation');
   const root = host.attachShadow({ mode: 'open' });
@@ -32,14 +30,13 @@
   current.textContent = `第${number}問 ${formatLabel[format]}`;
   exercises.append(current);
 
-  if (exercise > 1) addLink(exercises, '前の課題', fileName(exercise - 1, format));
-  addLink(exercises, formatLabel[otherFormat], fileName(exercise, otherFormat));
-  if (exercise < lastExercise) addLink(exercises, '次の課題', fileName(exercise + 1, format));
+  if (previous) addLink(exercises, '前の課題', previous);
+  if (alternate) addLink(exercises, formatLabel[otherFormat], alternate);
+  if (next) addLink(exercises, '次の課題', next);
   root.append(style, exercises);
 
-  // 第3問のページ内リンクは学習者が実装する。
   const headings = document.querySelectorAll('body h1, body h2');
-  if (exercise !== 3 && headings.length > 1) {
+  if (noSectionLinks === undefined && headings.length > 1) {
     const sections = document.createElement('nav');
     sections.setAttribute('aria-label', 'ページ内の見出し');
     let nextSection = 1;
