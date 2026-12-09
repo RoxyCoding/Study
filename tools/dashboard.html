@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI採点ダッシュボード（Python / JS）</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #111827;
+      background: #f3f4f6;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      min-height: 100vh;
+    }
+    aside {
+      background: #fff;
+      border-right: 1px solid #e5e7eb;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    aside h1 {
+      margin: 0 0 .75rem;
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+    .status-card {
+      margin-bottom: .9rem;
+      padding: .65rem .75rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: .82rem;
+    }
+    .status-card label { display: block; font-weight: 700; margin-bottom: .25rem; color: #334155; }
+    .status-card select, .status-card input {
+      width: 100%;
+      padding: .3rem .45rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font: inherit;
+      margin-bottom: .4rem;
+      background: #fff;
+    }
+    .status-saved { font-size: .78rem; color: #059669; margin-left: .4rem; }
+    .group-title {
+      margin: .9rem 0 .35rem;
+      font-size: .8rem;
+      font-weight: 700;
+      color: #6b7280;
+      text-transform: uppercase;
+    }
+    .file-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: .2rem;
+    }
+    .file-btn {
+      width: 100%;
+      text-align: left;
+      padding: .42rem .6rem;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: #1f2937;
+      font: inherit;
+      font-size: .88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .4rem;
+    }
+    .file-btn:hover { background: #f3f4f6; }
+    .file-btn.active {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+    .mini-dot {
+      font-size: .72rem;
+      padding: .05rem .35rem;
+      border-radius: 999px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .mini-dot.all-correct { background: #dcfce7; color: #166534; }
+    .mini-dot.partial { background: #fef3c7; color: #92400e; }
+    .mini-dot.all-wrong { background: #fee2e2; color: #991b1b; }
+
+    main {
+      padding: 1.1rem 1.4rem;
+      max-width: 1040px;
+      width: 100%;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+      margin-bottom: .9rem;
+      padding: .75rem .95rem;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+    .current-path {
+      font-weight: 700;
+      font-size: .95rem;
+      margin-right: auto;
+    }
+    .model-pill {
+      font-size: .78rem;
+      padding: .15rem .5rem;
+      border-radius: 999px;
+      background: #ede9fe;
+      color: #5b21b6;
+      font-weight: 600;
+    }
+    button { font: inherit; cursor: pointer; }
+    .btn {
+      padding: .35rem .75rem;
+      border-radius: 6px;
+      font-size: .86rem;
+      font-weight: 600;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #1f2937;
+    }
+    .btn:hover:not(:disabled) { background: #f3f4f6; }
+    .btn:disabled { opacity: .6; cursor: wait; }
+    .btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+    .btn-green { background: #059669; border-color: #059669; color: #fff; }
+    .btn-green:hover:not(:disabled) { background: #047857; }
+    .btn-purple { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+    .btn-purple:hover:not(:disabled) { background: #6d28d9; }
+
+    .panel {
+      margin-bottom: .9rem;
+      padding: .95rem 1.1rem;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      line-height: 1.6;
+      font-size: .92rem;
+    }
+    .panel[hidden] { display: none; }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .6rem;
+      margin-bottom: .5rem;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: .2rem .65rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: .92rem;
+    }
+    .status-badge.all-correct { background: #dcfce7; color: #166534; }
+    .status-badge.partial { background: #fef3c7; color: #92400e; }
+    .status-badge.all-wrong, .status-badge.error { background: #fee2e2; color: #991b1b; }
+    .status-badge.neutral { background: #e5e7eb; color: #374151; }
+    .attempt-pill {
+      margin-left: .45rem;
+      padding: .1rem .45rem;
+      border-radius: 4px;
+      background: #e5e7eb;
+      color: #374151;
+      font-size: .8rem;
+      font-weight: 600;
+    }
+    .time-label { margin-left: .45rem; font-size: .8rem; color: #6b7280; }
+
+    .item-cards { display: flex; flex-direction: column; gap: .6rem; margin-top: .5rem; }
+    .item-card {
+      padding: .7rem .85rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #f9fafb;
+    }
+    .item-card.correct { border-left: 4px solid #16a34a; }
+    .item-card.wrong { border-left: 4px solid #dc2626; }
+    .item-card h4 { margin: .5rem 0 .2rem; font-size: .88rem; }
+    .item-card ul { margin: 0; padding-left: 1.3rem; }
+    .item-badge {
+      margin-left: .4rem;
+      padding: .08rem .45rem;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    .item-badge.correct { background: #dcfce7; color: #166534; }
+    .item-badge.wrong { background: #fee2e2; color: #991b1b; }
+
+    .grade-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .6rem;
+      margin-top: .85rem;
+      padding-top: .65rem;
+      border-top: 1px solid #e5e7eb;
+    }
+    .prof-msg { font-size: .86rem; color: #065f46; font-weight: 600; }
+    .prof-msg.error { color: #991b1b; }
+    .prof-diffs { flex-basis: 100%; margin: .25rem 0 0; padding-left: 1.35rem; font-size: .88rem; }
+    .diff-badge {
+      display: inline-block;
+      margin-left: .35rem;
+      padding: .05rem .4rem;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: .8rem;
+    }
+    .diff-badge.up { background: #dcfce7; color: #166534; }
+    .diff-badge.down { background: #fee2e2; color: #991b1b; }
+    .diff-badge.same { background: #e5e7eb; color: #374151; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .9rem;
+    }
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    pre.code-box {
+      margin: 0;
+      padding: .75rem;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .84rem;
+      overflow-x: auto;
+      max-height: 360px;
+      white-space: pre-wrap;
+    }
+    .stdin-input {
+      width: 100%;
+      min-height: 60px;
+      padding: .45rem .6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .85rem;
+      margin-bottom: .5rem;
+    }
+    .output-box {
+      margin-top: .5rem;
+      padding: .65rem;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .84rem;
+      white-space: pre-wrap;
+      min-height: 70px;
+    }
+    .output-err { color: #b91c1c; }
+
+    .ask-panel { background: #f0fdf4; border-color: #a7f3d0; }
+    .ask-log {
+      display: flex;
+      flex-direction: column;
+      gap: .55rem;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-bottom: .65rem;
+    }
+    .ask-msg { padding: .55rem .75rem; border-radius: 6px; white-space: pre-wrap; }
+    .ask-msg.user { background: #dbeafe; color: #1e3a8a; align-self: flex-end; max-width: 85%; }
+    .ask-msg.assistant { background: #fff; border: 1px solid #d1d5db; }
+    .ask-msg.error { background: #fee2e2; color: #991b1b; }
+    .ask-form { display: flex; gap: .5rem; align-items: flex-end; }
+    .ask-input {
+      flex: 1;
+      min-height: 2.4rem;
+      padding: .45rem .6rem;
+      border: 1px solid #9ca3af;
+      border-radius: 6px;
+      font: inherit;
+      resize: vertical;
+    }
+    .problem-panel { background: #f8fafc; max-height: 400px; overflow-y: auto; }
+    .problem-panel code {
+      padding: .1rem .3rem;
+      border-radius: 4px;
+      background: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .85em;
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="status-card">
+      <label for="condSelect">今日の調子（user_status.json）</label>
+      <select id="condSelect">
+        <option value="好調">好調</option>
+        <option value="普通">普通</option>
+        <option value="疲れ気味">疲れ気味</option>
+        <option value="調子が悪い">調子が悪い</option>
+      </select>
+      <input id="condNotes" type="text" placeholder="メモ（例: 今日は軽めに30分だけ）">
+      <div>
+        <button id="condSaveBtn" type="button" class="btn">保存</button>
+        <span id="condSaved" class="status-saved"></span>
+      </div>
+    </div>
+    <h1>課題ファイル（Python / JS）</h1>
+    <div id="sidebarContent">読み込み中...</div>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <span id="currentPath" class="current-path">左から課題ファイルを選んでください</span>
+      <span id="modelPill" class="model-pill" hidden></span>
+      <button id="reloadBtn" type="button" class="btn" disabled>再読込</button>
+      <button id="problemBtn" type="button" class="btn" disabled>問題文</button>
+      <button id="gradeBtn" type="button" class="btn btn-primary" disabled>答え合わせを依頼</button>
+      <button id="toggleGradeBtn" type="button" class="btn" hidden>採点結果を表示</button>
+      <button id="askBtn" type="button" class="btn btn-green" disabled>AIに質問</button>
+    </div>
+
+    <section id="problemPanel" class="panel problem-panel" hidden></section>
+    <section id="gradePanel" class="panel" hidden></section>
+    <section id="askPanel" class="panel ask-panel" hidden>
+      <div class="panel-header">
+        <strong>AI講師に質問（答えは書かずヒントで案内します）</strong>
+        <div>
+          <button id="askClearBtn" type="button" class="btn">履歴クリア</button>
+          <button id="askCloseBtn" type="button" class="btn">閉じる</button>
+        </div>
+      </div>
+      <div id="askLog" class="ask-log"></div>
+      <form id="askForm" class="ask-form">
+        <textarea id="askInput" class="ask-input" rows="2" placeholder="分からないことやエラーの意味を質問できます（Ctrl+Enterで送信）"></textarea>
+        <button id="askSendBtn" type="submit" class="btn btn-green">送信</button>
+      </form>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel-header">
+          <strong>現在のコード（VS Code で編集・保存して「再読込」）</strong>
+        </div>
+        <pre id="codeBox" class="code-box">（ファイル未選択）</pre>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <strong>実行して確認</strong>
+          <button id="runBtn" type="button" class="btn btn-primary" disabled>実行</button>
+        </div>
+        <textarea id="stdinInput" class="stdin-input" placeholder="input() がある問題では、ここに入力値を改行区切りで書きます"></textarea>
+        <div id="outputBox" class="output-box">（まだ実行していません）</div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const sidebarContent = document.getElementById('sidebarContent');
+    const currentPathEl = document.getElementById('currentPath');
+    const modelPill = document.getElementById('modelPill');
+    const reloadBtn = document.getElementById('reloadBtn');
+    const problemBtn = document.getElementById('problemBtn');
+    const gradeBtn = document.getElementById('gradeBtn');
+    const toggleGradeBtn = document.getElementById('toggleGradeBtn');
+    const askBtn = document.getElementById('askBtn');
+    const runBtn = document.getElementById('runBtn');
+    const problemPanel = document.getElementById('problemPanel');
+    const gradePanel = document.getElementById('gradePanel');
+    const askPanel = document.getElementById('askPanel');
+    const askLog = document.getElementById('askLog');
+    const askForm = document.getElementById('askForm');
+    const askInput = document.getElementById('askInput');
+    const askSendBtn = document.getElementById('askSendBtn');
+    const askClearBtn = document.getElementById('askClearBtn');
+    const askCloseBtn = document.getElementById('askCloseBtn');
+    const codeBox = document.getElementById('codeBox');
+    const stdinInput = document.getElementById('stdinInput');
+    const outputBox = document.getElementById('outputBox');
+
+    let selectedPath = '';
+    let currentExerciseMd = '';
+    let lastGradeData = null;
+    let lastRunOutput = null;
+    let askHistory = [];
+    let fileGroups = [];
+
+    const keys = (p) => ({
+      grade: `exercise-grade-result:${p}`,
+      ask: `exercise-ask-history:${p}`,
+      attempt: `exercise-attempt-count:${p}`,
+      allCorrect: `exercise-all-correct-updated:${p}`,
+    });
+
+    const getAttempt = (p) => Math.max(0, parseInt(localStorage.getItem(keys(p).attempt) || '0', 10) || 0);
+    const setAttempt = (p, n) => localStorage.setItem(keys(p).attempt, String(n));
+
+    const appendInline = (parent, text) => {
+      const re = /(`[^`]+`|\*\*[^*]+\*\*)/g;
+      let idx = 0, m;
+      while ((m = re.exec(text)) !== null) {
+        if (m.index > idx) parent.append(document.createTextNode(text.slice(idx, m.index)));
+        const t = m[0];
+        const el = document.createElement(t.startsWith('`') ? 'code' : 'strong');
+        el.textContent = t.startsWith('`') ? t.slice(1, -1) : t.slice(2, -2);
+        parent.append(el);
+        idx = re.lastIndex;
+      }
+      if (idx < text.length) parent.append(document.createTextNode(text.slice(idx)));
+    };
+
+    const renderMarkdown = (container, titleText, md) => {
+      container.innerHTML = '';
+      const h = document.createElement('div');
+      h.className = 'panel-header';
+      const strong = document.createElement('strong');
+      strong.textContent = titleText;
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'btn';
+      close.textContent = '閉じる';
+      close.onclick = () => { container.hidden = true; };
+      h.append(strong, close);
+      container.append(h);
+
+      let ul = null;
+      for (const raw of (md || '').split(/\r?\n/)) {
+        const line = raw.trim();
+        if (!line) { ul = null; continue; }
+        const hm = /^(#{1,3})\s+(.*)$/.exec(line);
+        if (hm) {
+          ul = null;
+          const el = document.createElement(`h${hm[1].length}`);
+          appendInline(el, hm[2]);
+          container.append(el);
+          continue;
+        }
+        if (/^[-*]\s+/.test(line)) {
+          if (!ul) { ul = document.createElement('ul'); container.append(ul); }
+          const li = document.createElement('li');
+          appendInline(li, line.replace(/^[-*]\s+/, ''));
+          ul.append(li);
+          continue;
+        }
+        ul = null;
+        const p = document.createElement('p');
+        appendInline(p, line);
+        container.append(p);
+      }
+    };
+
+    const appendList = (parent, title, items) => {
+      if (!Array.isArray(items) || items.length === 0) return;
+      const h = document.createElement('h4');
+      h.textContent = title;
+      const ul = document.createElement('ul');
+      for (const item of items) {
+        const li = document.createElement('li');
+        li.textContent = item;
+        ul.append(li);
+      }
+      parent.append(h, ul);
+    };
+
+    const renderSidebar = () => {
+      sidebarContent.innerHTML = '';
+      if (fileGroups.length === 0) {
+        sidebarContent.textContent = 'Python / JS の課題ファイルがありません。';
+        return;
+      }
+      for (const g of fileGroups) {
+        const title = document.createElement('div');
+        title.className = 'group-title';
+        title.textContent = `${g.lang} / ${g.folder}`;
+        sidebarContent.append(title);
+
+        const ul = document.createElement('ul');
+        ul.className = 'file-list';
+        for (const f of g.files) {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `file-btn ${f.path === selectedPath ? 'active' : ''}`;
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = f.name;
+          btn.append(nameSpan);
+
+          try {
+            const saved = localStorage.getItem(keys(f.path).grade);
+            if (saved) {
+              const d = JSON.parse(saved);
+              const dot = document.createElement('span');
+              dot.className = `mini-dot ${d.statusClass || 'partial'}`;
+              dot.textContent = d.statusText === '全問正解' ? 'OK' : d.statusText === '全て不正解' ? '×' : '途中';
+              btn.append(dot);
+            }
+          } catch {}
+
+          btn.onclick = () => selectFile(f.path);
+          li.append(btn);
+          ul.append(li);
+        }
+        sidebarContent.append(ul);
+      }
+    };
+
+    const updateToggleLabel = () => {
+      toggleGradeBtn.textContent = gradePanel.hidden ? '採点結果を表示' : '採点結果を隠す';
+    };
+
+    const renderGradePanel = (
+      {
+        statusText,
+        statusClass,
+        summary,
+        codeQualityScore,
+        codeQualityNotes,
+        items,
+        reasons,
+        goodPoints,
+        advices,
+        gradedAt,
+        attemptCount,
+        profUpdate,
+      },
+      { open = true, save = true, autoUpdate = false, autoReason = 'first' } = {},
+    ) => {
+      gradePanel.innerHTML = '';
+      const timestamp = gradedAt || (statusClass !== 'error'
+        ? new Date().toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : '');
+
+      const header = document.createElement('div');
+      header.className = 'panel-header';
+      const left = document.createElement('div');
+      const badge = document.createElement('span');
+      badge.className = `status-badge ${statusClass}`;
+      badge.textContent = statusText;
+      left.append(badge);
+
+      if (attemptCount && statusClass !== 'error' && statusClass !== 'neutral') {
+        const at = document.createElement('span');
+        at.className = 'attempt-pill';
+        at.textContent = `${attemptCount}回目の採点`;
+        left.append(at);
+      }
+      if (typeof codeQualityScore === 'number' && statusClass !== 'error' && statusClass !== 'neutral') {
+        const q = document.createElement('span');
+        q.className = 'attempt-pill';
+        q.textContent = `コード品質: ${codeQualityScore}/15`;
+        left.append(q);
+      }
+      if (timestamp) {
+        const tm = document.createElement('span');
+        tm.className = 'time-label';
+        tm.textContent = `採点日時: ${timestamp}`;
+        left.append(tm);
+      }
+
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'btn';
+      close.textContent = '閉じる';
+      close.onclick = () => { gradePanel.hidden = true; updateToggleLabel(); };
+
+      header.append(left, close);
+      gradePanel.append(header);
+
+      if (summary) {
+        const p = document.createElement('p');
+        p.textContent = summary;
+        gradePanel.append(p);
+      }
+
+      if (Array.isArray(items) && items.length > 0) {
+        const wrap = document.createElement('div');
+        wrap.className = 'item-cards';
+        for (const it of items) {
+          const card = document.createElement('div');
+          card.className = `item-card ${it.is_correct ? 'correct' : 'wrong'}`;
+          const ih = document.createElement('div');
+          const t = document.createElement('strong');
+          t.textContent = it.title || '問題';
+          const b = document.createElement('span');
+          b.className = `item-badge ${it.is_correct ? 'correct' : 'wrong'}`;
+          b.textContent = it.is_correct ? '正解' : '不正解';
+          ih.append(t, b);
+          card.append(ih);
+          appendList(card, '判定理由', it.reasons || []);
+          appendList(card, 'できたこと', it.good_points || []);
+          appendList(card, 'アドバイス・ヒント', it.advices || []);
+          wrap.append(card);
+        }
+        gradePanel.append(wrap);
+      } else {
+        appendList(gradePanel, '判定理由', reasons || []);
+        appendList(gradePanel, 'できたこと', goodPoints || []);
+        appendList(gradePanel, 'アドバイス・ヒント', advices || []);
+      }
+
+      if (Array.isArray(codeQualityNotes) && codeQualityNotes.length > 0) {
+        appendList(gradePanel, 'コード品質の評価', codeQualityNotes);
+      }
+
+      if (statusClass !== 'error' && statusClass !== 'neutral') {
+        const footer = document.createElement('div');
+        footer.className = 'grade-footer';
+        const profBtn = document.createElement('button');
+        profBtn.type = 'button';
+        profBtn.className = 'btn btn-purple';
+        profBtn.textContent = '習熟度を更新';
+        const profMsg = document.createElement('span');
+        profMsg.className = 'prof-msg';
+        const profDiffs = document.createElement('ul');
+        profDiffs.className = 'prof-diffs';
+        profDiffs.hidden = true;
+
+        const renderProf = (data, prefix = '') => {
+          const files = (data.updated_files || []).join('・');
+          profMsg.className = 'prof-msg';
+          profMsg.textContent = `✓ ${prefix}${data.message || '習熟度を更新しました。'}${files ? `（${files}）` : ''}`;
+          profDiffs.innerHTML = '';
+          const diffs = Array.isArray(data.diffs) ? data.diffs : [];
+          if (diffs.length > 0) {
+            for (const d of diffs) {
+              const li = document.createElement('li');
+              li.textContent = `${d.label}: ${d.before} → ${d.after}`;
+              const bd = document.createElement('span');
+              bd.className = `diff-badge ${d.direction || 'same'}`;
+              bd.textContent = d.text;
+              li.append(bd);
+              profDiffs.append(li);
+            }
+          } else {
+            const li = document.createElement('li');
+            li.textContent = '習熟度の数値変化はありませんでした（→ 0.0pt）';
+            profDiffs.append(li);
+          }
+          profDiffs.hidden = false;
+        };
+
+        const runProfUpdate = async ({ isAuto = false, reason = 'first' } = {}) => {
+          if (!lastGradeData || profBtn.disabled) return;
+          profBtn.disabled = true;
+          profBtn.textContent = isAuto ? '自動更新中...' : '更新中...';
+          profMsg.className = 'prof-msg';
+          profMsg.textContent = isAuto
+            ? reason === 'all-correct'
+              ? '全問正解のため習熟度を自動更新しています...'
+              : '初回採点のため習熟度を自動更新しています...'
+            : '';
+          profDiffs.innerHTML = '';
+          profDiffs.hidden = true;
+          try {
+            const askCount = askHistory.filter((m) => m.role === 'user').length;
+            const askLevels = askHistory
+              .filter((m) => m.role === 'assistant' && m.hintLevel)
+              .map((m) => m.hintLevel);
+            const currentAttempt = lastGradeData.attemptCount || getAttempt(selectedPath) || 1;
+            const res = await fetch('/api/update-proficiency', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                pagePath: selectedPath,
+                gradeResult: lastGradeData,
+                askCount,
+                askLevels,
+                attemptCount: currentAttempt,
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+            const prefix = isAuto
+              ? reason === 'all-correct'
+                ? `全問正解（${currentAttempt}回目）で自動更新: `
+                : '初回採点で自動更新: '
+              : '';
+            renderProf(data, prefix);
+            lastGradeData.profUpdate = { data, prefix };
+            if (lastGradeData.statusText === '全問正解') {
+              localStorage.setItem(keys(selectedPath).allCorrect, '1');
+            }
+            localStorage.setItem(keys(selectedPath).grade, JSON.stringify(lastGradeData));
+          } catch (err) {
+            profMsg.className = 'prof-msg error';
+            profMsg.textContent = `エラー: ${err.message}`;
+          } finally {
+            profBtn.disabled = false;
+            profBtn.textContent = '習熟度を更新';
+          }
+        };
+
+        profBtn.onclick = () => runProfUpdate({ isAuto: false });
+        footer.append(profBtn, profMsg, profDiffs);
+        gradePanel.append(footer);
+
+        if (profUpdate && profUpdate.data) {
+          renderProf(profUpdate.data, profUpdate.prefix || '');
+        }
+        if (autoUpdate) {
+          queueMicrotask(() => runProfUpdate({ isAuto: true, reason: autoReason }));
+        }
+      }
+
+      gradePanel.hidden = !open;
+      toggleGradeBtn.hidden = false;
+      updateToggleLabel();
+
+      if (statusClass !== 'error' && statusClass !== 'neutral') {
+        lastGradeData = {
+          statusText,
+          statusClass,
+          summary,
+          code_quality_score: typeof codeQualityScore === 'number' ? codeQualityScore : null,
+          codeQualityScore: typeof codeQualityScore === 'number' ? codeQualityScore : null,
+          codeQualityNotes: Array.isArray(codeQualityNotes) ? codeQualityNotes : [],
+          items: Array.isArray(items) ? items : [],
+          reasons,
+          goodPoints,
+          advices,
+          gradedAt: timestamp,
+          attemptCount: attemptCount || getAttempt(selectedPath) || 1,
+          profUpdate: profUpdate || null,
+        };
+        if (save) {
+          localStorage.setItem(keys(selectedPath).grade, JSON.stringify(lastGradeData));
+          renderSidebar();
+        }
+      }
+    };
+
+    const renderAskLog = () => {
+      askLog.innerHTML = '';
+      if (askHistory.length === 0) {
+        askLog.textContent = '分からないことやエラーの原因を質問できます。';
+        return;
+      }
+      for (const msg of askHistory) {
+        const div = document.createElement('div');
+        div.className = `ask-msg ${msg.role}`;
+        const body = document.createElement('div');
+        body.textContent = msg.content;
+        div.append(body);
+        if (Array.isArray(msg.checkPoints) && msg.checkPoints.length > 0) {
+          appendList(div, '次に確認すること・ヒント', msg.checkPoints);
+        }
+        askLog.append(div);
+      }
+      askLog.scrollTop = askLog.scrollHeight;
+    };
+
+    const selectFile = async (path) => {
+      selectedPath = path;
+      lastRunOutput = null;
+      lastGradeData = null;
+      askHistory = [];
+      currentPathEl.textContent = path.replace(/^\//, '');
+      reloadBtn.disabled = false;
+      problemBtn.disabled = false;
+      gradeBtn.disabled = false;
+      askBtn.disabled = false;
+      runBtn.disabled = false;
+      problemPanel.hidden = true;
+      gradePanel.hidden = true;
+      toggleGradeBtn.hidden = true;
+      askPanel.hidden = true;
+      outputBox.textContent = '（まだ実行していません）';
+      renderSidebar();
+
+      try {
+        const res = await fetch(`/api/exercise?pagePath=${encodeURIComponent(path)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        currentExerciseMd = data.exercise_md || '';
+        codeBox.textContent = data.code || '（空のファイル）';
+        modelPill.textContent = data.model || '';
+        modelPill.hidden = !data.model;
+      } catch (err) {
+        codeBox.textContent = `読み込みエラー: ${err.message}`;
+      }
+
+      try {
+        const savedGrade = localStorage.getItem(keys(path).grade);
+        if (savedGrade) renderGradePanel(JSON.parse(savedGrade), { open: false, save: false });
+      } catch {}
+
+      try {
+        const savedAsk = localStorage.getItem(keys(path).ask);
+        if (savedAsk) askHistory = JSON.parse(savedAsk) || [];
+      } catch {}
+      renderAskLog();
+    };
+
+    reloadBtn.onclick = () => { if (selectedPath) selectFile(selectedPath); };
+    toggleGradeBtn.onclick = () => { gradePanel.hidden = !gradePanel.hidden; updateToggleLabel(); };
+    problemBtn.onclick = () => {
+      if (!problemPanel.hidden) { problemPanel.hidden = true; return; }
+      renderMarkdown(problemPanel, `問題文（${selectedPath.replace(/^\//, '')}）`, currentExerciseMd || '問題文が見つかりませんでした。');
+      problemPanel.hidden = false;
+    };
+    askBtn.onclick = () => { askPanel.hidden = !askPanel.hidden; if (!askPanel.hidden) askInput.focus(); };
+    askCloseBtn.onclick = () => { askPanel.hidden = true; };
+    askClearBtn.onclick = () => {
+      askHistory = [];
+      if (selectedPath) localStorage.setItem(keys(selectedPath).ask, '[]');
+      renderAskLog();
+    };
+
+    runBtn.onclick = async () => {
+      if (!selectedPath) return;
+      runBtn.disabled = true;
+      runBtn.textContent = '実行中...';
+      try {
+        // 最新のコードも表示更新
+        const exRes = await fetch(`/api/exercise?pagePath=${encodeURIComponent(selectedPath)}`);
+        if (exRes.ok) {
+          const exData = await exRes.json();
+          codeBox.textContent = exData.code || '（空のファイル）';
+        }
+        const res = await fetch('/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pagePath: selectedPath, stdin: stdinInput.value }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        lastRunOutput = data;
+        outputBox.innerHTML = '';
+        if (data.stdout) {
+          const out = document.createElement('div');
+          out.textContent = data.stdout;
+          outputBox.append(out);
+        }
+        if (data.stderr) {
+          const err = document.createElement('div');
+          err.className = 'output-err';
+          err.textContent = data.stderr;
+          outputBox.append(err);
+        }
+        if (!data.stdout && !data.stderr) {
+          outputBox.textContent = `（出力なし / 終了コード: ${data.returncode}）`;
+        }
+      } catch (err) {
+        outputBox.innerHTML = '';
+        const errEl = document.createElement('div');
+        errEl.className = 'output-err';
+        errEl.textContent = `実行エラー: ${err.message}`;
+        outputBox.append(errEl);
+      } finally {
+        runBtn.disabled = false;
+        runBtn.textContent = '実行';
+      }
+    };
+
+    gradeBtn.onclick = async () => {
+      if (!selectedPath) return;
+      gradeBtn.disabled = true;
+      gradeBtn.textContent = '採点中...';
+      try {
+        const res = await fetch('/api/grade', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pagePath: selectedPath,
+            computedStyles: [],
+            runOutput: lastRunOutput,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        const isUngradable = Boolean(data.ungradable) || String(data.status || '').startsWith('判定不可');
+        if (isUngradable) {
+          renderGradePanel(
+            {
+              statusText: data.status || '判定不可（問題文なし）',
+              statusClass: 'neutral',
+              summary: data.summary || '',
+              items: [],
+              reasons: data.reasons || [],
+              goodPoints: [],
+              advices: data.advices || [],
+            },
+            { open: true, save: false, autoUpdate: false },
+          );
+          return;
+        }
+
+        let statusClass = 'partial';
+        if (data.status === '全問正解') statusClass = 'all-correct';
+        else if (data.status === '全て不正解') statusClass = 'all-wrong';
+
+        const isFirst = !localStorage.getItem(keys(selectedPath).grade);
+        const alreadyAllCorrect = localStorage.getItem(keys(selectedPath).allCorrect) === '1';
+        const nextAttempt = getAttempt(selectedPath) + 1;
+        setAttempt(selectedPath, nextAttempt);
+
+        const shouldAuto = isFirst || (data.status === '全問正解' && !alreadyAllCorrect);
+        renderGradePanel(
+          {
+            statusText: data.status || '判定完了',
+            statusClass,
+            summary: data.summary || '',
+            codeQualityScore: data.code_quality_score,
+            codeQualityNotes: data.code_quality_notes || [],
+            items: data.items || [],
+            reasons: data.reasons || [],
+            goodPoints: data.good_points || [],
+            advices: data.advices || [],
+            attemptCount: nextAttempt,
+          },
+          { open: true, save: true, autoUpdate: shouldAuto, autoReason: isFirst ? 'first' : 'all-correct' },
+        );
+      } catch (err) {
+        renderGradePanel({
+          statusText: '採点エラー',
+          statusClass: 'error',
+          summary: err.message,
+          items: [],
+          reasons: [],
+          goodPoints: [],
+          advices: [],
+        });
+      } finally {
+        gradeBtn.disabled = false;
+        gradeBtn.textContent = '答え合わせを依頼';
+      }
+    };
+
+    askInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        askForm.requestSubmit();
+      }
+    });
+
+    askForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const question = askInput.value.trim();
+      if (!selectedPath || !question || askSendBtn.disabled) return;
+      const historyForApi = askHistory
+        .filter((m) => m.role === 'user' || m.role === 'assistant')
+        .map((m) => ({ role: m.role, content: m.content }));
+      askHistory.push({ role: 'user', content: question });
+      askInput.value = '';
+      renderAskLog();
+
+      askSendBtn.disabled = true;
+      askSendBtn.textContent = '回答中...';
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pagePath: selectedPath,
+            computedStyles: [],
+            question,
+            history: historyForApi,
+            lastGrade: lastGradeData,
+            runOutput: lastRunOutput,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        askHistory.push({
+          role: 'assistant',
+          content: data.answer || '回答を取得できませんでした。',
+          hintLevel: data.hint_level || 'hint',
+          checkPoints: data.check_points || [],
+        });
+        localStorage.setItem(keys(selectedPath).ask, JSON.stringify(askHistory.slice(-20)));
+        renderAskLog();
+      } catch (err) {
+        askHistory.push({ role: 'error', content: err.message });
+        renderAskLog();
+      } finally {
+        askSendBtn.disabled = false;
+        askSendBtn.textContent = '送信';
+      }
+    });
+
+    const condSelect = document.getElementById('condSelect');
+    const condNotes = document.getElementById('condNotes');
+    const condSaveBtn = document.getElementById('condSaveBtn');
+    const condSaved = document.getElementById('condSaved');
+
+    condSaveBtn.onclick = async () => {
+      condSaveBtn.disabled = true;
+      condSaved.textContent = '';
+      try {
+        const res = await fetch('/api/user-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ condition: condSelect.value, notes: condNotes.value }),
+        });
+        if (res.ok) condSaved.textContent = '保存しました';
+      } finally {
+        condSaveBtn.disabled = false;
+      }
+    };
+
+    (async () => {
+      try {
+        const stRes = await fetch('/api/user-status');
+        if (stRes.ok) {
+          const stData = await stRes.json();
+          if (stData.status?.condition) condSelect.value = stData.status.condition;
+          if (stData.status?.notes) condNotes.value = stData.status.notes;
+        }
+      } catch {}
+
+      try {
+        const res = await fetch('/api/files');
+        const data = await res.json();
+        fileGroups = data.groups || [];
+        renderSidebar();
+        if (fileGroups.length > 0 && fileGroups[0].files.length > 0) {
+          selectFile(fileGroups[0].files[0].path);
+        }
+      } catch (err) {
+        sidebarContent.textContent = `一覧の取得に失敗しました: ${err.message}`;
+      }
+    })();
+  </script>
+</body>
+</html>

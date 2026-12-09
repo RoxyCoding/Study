@@ -11,6 +11,7 @@
     graderUrl = 'http://127.0.0.1:18765/api/grade',
     askUrl = 'http://127.0.0.1:18765/api/ask',
     proficiencyUrl = 'http://127.0.0.1:18765/api/update-proficiency',
+    exerciseUrl = 'http://127.0.0.1:18765/api/exercise',
   } = document.currentScript.dataset;
   const otherFormat = format === 'fill' ? 'scratch' : 'fill';
   const formatLabel = { fill: '穴埋め用', scratch: '一から書く用' };
@@ -49,6 +50,69 @@
     }
     .grade-toggle-btn:hover { background: #f3f4f6; }
     .grade-toggle-btn[hidden] { display: none; }
+    .problem-btn {
+      padding: .3rem .65rem;
+      border: 1px solid #6b7280;
+      border-radius: 6px;
+      background: #fff;
+      color: #1f2937;
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .problem-btn:hover { background: #f3f4f6; }
+    .preview-link {
+      padding: .25rem .6rem;
+      border: 1px solid #0284c7;
+      border-radius: 6px;
+      color: #0369a1;
+      text-decoration: none;
+      font-size: .85rem;
+      font-weight: 600;
+    }
+    .preview-link:hover { background: #e0f2fe; }
+    .preview-link[hidden] { display: none; }
+    .problem-panel {
+      margin-block-start: .75rem;
+      padding: .9rem 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #111827;
+      font-size: .9rem;
+      line-height: 1.65;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    .problem-panel[hidden] { display: none; }
+    .problem-panel h1, .problem-panel h2, .problem-panel h3 {
+      margin: .75rem 0 .35rem;
+      line-height: 1.35;
+      color: #0f172a;
+    }
+    .problem-panel h1 { font-size: 1.1rem; }
+    .problem-panel h2 { font-size: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: .15rem; }
+    .problem-panel h3 { font-size: .93rem; }
+    .problem-panel p { margin: .35rem 0; }
+    .problem-panel ul { margin: .25rem 0 .5rem; padding-inline-start: 1.35rem; }
+    .problem-panel li { margin-block: .15rem; }
+    .problem-panel code {
+      padding: .1rem .3rem;
+      border-radius: 4px;
+      background: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .85em;
+    }
+    .grade-attempt {
+      margin-inline-start: .5rem;
+      padding: .1rem .45rem;
+      border-radius: 4px;
+      background: #e5e7eb;
+      color: #374151;
+      font-size: .8rem;
+      font-weight: 600;
+    }
     .ask-btn {
       padding: .3rem .75rem;
       border: 1px solid #059669;
@@ -165,6 +229,7 @@
     .grade-status.all-correct { background: #dcfce7; color: #166534; }
     .grade-status.partial { background: #fef3c7; color: #92400e; }
     .grade-status.all-wrong { background: #fee2e2; color: #991b1b; }
+    .grade-status.neutral { background: #e5e7eb; color: #374151; }
     .grade-status.error { background: #fee2e2; color: #991b1b; }
     .grade-time { margin-inline-start: .5rem; font-size: .8rem; color: #6b7280; }
     .grade-close {
@@ -298,10 +363,43 @@
   askBtn.textContent = 'AIに質問';
   exercises.append(askBtn);
 
+  const problemBtn = document.createElement('button');
+  problemBtn.type = 'button';
+  problemBtn.className = 'problem-btn';
+  problemBtn.textContent = '問題文';
+  exercises.append(problemBtn);
+
+  const previewLink = document.createElement('a');
+  previewLink.className = 'preview-link';
+  previewLink.textContent = '完成見本';
+  previewLink.target = '_blank';
+  previewLink.rel = 'noopener';
+  previewLink.hidden = true;
+  exercises.append(previewLink);
+
   const storageKey = `exercise-grade-result:${location.pathname}`;
   const askStorageKey = `exercise-ask-history:${location.pathname}`;
+  const attemptStorageKey = `exercise-attempt-count:${location.pathname}`;
+  const allCorrectUpdatedKey = `exercise-all-correct-updated:${location.pathname}`;
   let lastGradeData = null;
   let askHistory = [];
+  let cachedExerciseMd = null;
+
+  const getAttemptCount = () => {
+    try {
+      return Math.max(0, parseInt(localStorage.getItem(attemptStorageKey) || '0', 10) || 0);
+    } catch {
+      return 0;
+    }
+  };
+
+  const setAttemptCount = (count) => {
+    try {
+      localStorage.setItem(attemptStorageKey, String(count));
+    } catch {
+      // ignore
+    }
+  };
 
   const panel = document.createElement('section');
   panel.className = 'grade-panel';
@@ -373,8 +471,21 @@
   };
 
   const renderPanel = (
-    { statusText, statusClass, summary, items, reasons, goodPoints, advices, gradedAt, profUpdate },
-    { open = true, save = true, autoUpdateProficiency = false } = {},
+    {
+      statusText,
+      statusClass,
+      summary,
+      codeQualityScore,
+      codeQualityNotes,
+      items,
+      reasons,
+      goodPoints,
+      advices,
+      gradedAt,
+      attemptCount,
+      profUpdate,
+    },
+    { open = true, save = true, autoUpdateProficiency = false, autoUpdateReason = 'first' } = {},
   ) => {
     panel.innerHTML = '';
 
@@ -397,6 +508,20 @@
     badge.className = `grade-status ${statusClass}`;
     badge.textContent = statusText;
     headerLeft.append(badge);
+
+    if (attemptCount && statusClass !== 'error' && statusClass !== 'neutral') {
+      const attemptEl = document.createElement('span');
+      attemptEl.className = 'grade-attempt';
+      attemptEl.textContent = `${attemptCount}回目の採点`;
+      headerLeft.append(attemptEl);
+    }
+
+    if (typeof codeQualityScore === 'number' && statusClass !== 'error' && statusClass !== 'neutral') {
+      const qEl = document.createElement('span');
+      qEl.className = 'grade-attempt';
+      qEl.textContent = `コード品質: ${codeQualityScore}/15`;
+      headerLeft.append(qEl);
+    }
 
     if (timestamp) {
       const time = document.createElement('span');
@@ -457,7 +582,11 @@
       appendListSection(panel, 'アドバイス・ヒント', advices);
     }
 
-    if (statusClass !== 'error') {
+    if (Array.isArray(codeQualityNotes) && codeQualityNotes.length > 0) {
+      appendListSection(panel, 'コード品質の評価', codeQualityNotes);
+    }
+
+    if (statusClass !== 'error' && statusClass !== 'neutral') {
       const footer = document.createElement('div');
       footer.className = 'grade-footer';
 
@@ -497,16 +626,24 @@
         profDiffList.hidden = false;
       };
 
-      const runProficiencyUpdate = async ({ isAuto = false } = {}) => {
+      const runProficiencyUpdate = async ({ isAuto = false, reason = 'first' } = {}) => {
         if (!lastGradeData || profBtn.disabled) return;
         profBtn.disabled = true;
         profBtn.textContent = isAuto ? '自動更新中...' : '更新中...';
         profMsg.className = 'prof-msg';
-        profMsg.textContent = isAuto ? '初回採点のため習熟度を自動更新しています...' : '';
+        profMsg.textContent = isAuto
+          ? reason === 'all-correct'
+            ? '全問正解のため習熟度を自動更新しています...'
+            : '初回採点のため習熟度を自動更新しています...'
+          : '';
         profDiffList.innerHTML = '';
         profDiffList.hidden = true;
         try {
           const askCount = askHistory.filter((m) => m.role === 'user').length;
+          const askLevels = askHistory
+            .filter((m) => m.role === 'assistant' && m.hintLevel)
+            .map((m) => m.hintLevel);
+          const currentAttempt = lastGradeData.attemptCount || getAttemptCount() || 1;
           const response = await fetch(proficiencyUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -514,15 +651,30 @@
               pagePath: location.pathname,
               gradeResult: lastGradeData,
               askCount,
+              askLevels,
+              attemptCount: currentAttempt,
             }),
           });
           const data = await response.json();
           if (!response.ok) {
             throw new Error(data.error || `サーバーエラー (HTTP ${response.status})`);
           }
-          const prefix = isAuto ? '初回採点で自動更新: ' : '';
+          let prefix = '';
+          if (isAuto) {
+            prefix =
+              reason === 'all-correct'
+                ? `全問正解（${currentAttempt}回目）で自動更新: `
+                : '初回採点で自動更新: ';
+          }
           renderProfResult(data, prefix);
           lastGradeData.profUpdate = { data, prefix };
+          if (lastGradeData.statusText === '全問正解') {
+            try {
+              localStorage.setItem(allCorrectUpdatedKey, '1');
+            } catch {
+              // ignore
+            }
+          }
           try {
             localStorage.setItem(storageKey, JSON.stringify(lastGradeData));
           } catch {
@@ -550,7 +702,7 @@
       }
 
       if (autoUpdateProficiency) {
-        queueMicrotask(() => runProficiencyUpdate({ isAuto: true }));
+        queueMicrotask(() => runProficiencyUpdate({ isAuto: true, reason: autoUpdateReason }));
       }
     }
 
@@ -558,16 +710,20 @@
     toggleBtn.hidden = false;
     updateToggleLabel();
 
-    if (save && statusClass !== 'error') {
+    if (save && statusClass !== 'error' && statusClass !== 'neutral') {
       lastGradeData = {
         statusText,
         statusClass,
         summary,
+        code_quality_score: typeof codeQualityScore === 'number' ? codeQualityScore : null,
+        codeQualityScore: typeof codeQualityScore === 'number' ? codeQualityScore : null,
+        codeQualityNotes: Array.isArray(codeQualityNotes) ? codeQualityNotes : [],
         items: Array.isArray(items) ? items : [],
         reasons,
         goodPoints,
         advices,
         gradedAt: timestamp,
+        attemptCount: attemptCount || getAttemptCount() || 1,
         profUpdate: profUpdate || null,
       };
       try {
@@ -575,16 +731,20 @@
       } catch {
         // localStorage が使えない環境は無視
       }
-    } else if (statusClass !== 'error') {
+    } else if (statusClass !== 'error' && statusClass !== 'neutral') {
       lastGradeData = {
         statusText,
         statusClass,
         summary,
+        code_quality_score: typeof codeQualityScore === 'number' ? codeQualityScore : null,
+        codeQualityScore: typeof codeQualityScore === 'number' ? codeQualityScore : null,
+        codeQualityNotes: Array.isArray(codeQualityNotes) ? codeQualityNotes : [],
         items: Array.isArray(items) ? items : [],
         reasons,
         goodPoints,
         advices,
         gradedAt: timestamp,
+        attemptCount: attemptCount || getAttemptCount() || 1,
         profUpdate: profUpdate || null,
       };
     }
@@ -740,6 +900,7 @@
       askHistory.push({
         role: 'assistant',
         content: data.answer || '回答を取得できませんでした。',
+        hintLevel: data.hint_level || 'hint',
         checkPoints: data.check_points || [],
       });
       saveAskHistory();
@@ -776,28 +937,62 @@
         throw new Error(data.error || `サーバーエラー (HTTP ${response.status})`);
       }
 
+      const isUngradable = Boolean(data.ungradable) || String(data.status || '').startsWith('判定不可');
+      if (isUngradable) {
+        renderPanel(
+          {
+            statusText: data.status || '判定不可（問題文なし）',
+            statusClass: 'neutral',
+            summary: data.summary || '',
+            items: [],
+            reasons: data.reasons || [],
+            goodPoints: [],
+            advices: data.advices || [],
+          },
+          { open: true, save: false, autoUpdateProficiency: false },
+        );
+        return;
+      }
+
       let statusClass = 'partial';
       if (data.status === '全問正解') statusClass = 'all-correct';
       else if (data.status === '全て不正解') statusClass = 'all-wrong';
 
       let isFirstGrade = true;
+      let alreadyAllCorrectUpdated = false;
       try {
         isFirstGrade = !localStorage.getItem(storageKey);
+        alreadyAllCorrectUpdated = localStorage.getItem(allCorrectUpdatedKey) === '1';
       } catch {
         isFirstGrade = false;
       }
+
+      const nextAttempt = getAttemptCount() + 1;
+      setAttemptCount(nextAttempt);
+
+      const isAllCorrectNow = data.status === '全問正解';
+      const shouldAutoUpdate = isFirstGrade || (isAllCorrectNow && !alreadyAllCorrectUpdated);
+      const autoReason = isFirstGrade ? 'first' : 'all-correct';
 
       renderPanel(
         {
           statusText: data.status || '判定完了',
           statusClass,
           summary: data.summary || '',
+          codeQualityScore: data.code_quality_score,
+          codeQualityNotes: data.code_quality_notes || [],
           items: data.items || [],
           reasons: data.reasons || [],
           goodPoints: data.good_points || [],
           advices: data.advices || [],
+          attemptCount: nextAttempt,
         },
-        { open: true, save: true, autoUpdateProficiency: isFirstGrade },
+        {
+          open: true,
+          save: true,
+          autoUpdateProficiency: shouldAutoUpdate,
+          autoUpdateReason: autoReason,
+        },
       );
     } catch (err) {
       const isNetworkError = err instanceof TypeError;
@@ -842,6 +1037,141 @@
     root.append(sections);
   }
 
-  root.append(panel, askPanel);
+  // --- 問題文パネル ＆ 完成見本リンク ---
+  const problemPanel = document.createElement('section');
+  problemPanel.className = 'problem-panel';
+  problemPanel.hidden = true;
+
+  const appendInlineFormatted = (parent, text) => {
+    const tokenRe = /(`[^`]+`|\*\*[^*]+\*\*)/g;
+    let lastIndex = 0;
+    let m;
+    while ((m = tokenRe.exec(text)) !== null) {
+      if (m.index > lastIndex) {
+        parent.append(document.createTextNode(text.slice(lastIndex, m.index)));
+      }
+      const token = m[0];
+      if (token.startsWith('`')) {
+        const code = document.createElement('code');
+        code.textContent = token.slice(1, -1);
+        parent.append(code);
+      } else {
+        const strong = document.createElement('strong');
+        strong.textContent = token.slice(2, -2);
+        parent.append(strong);
+      }
+      lastIndex = tokenRe.lastIndex;
+    }
+    if (lastIndex < text.length) {
+      parent.append(document.createTextNode(text.slice(lastIndex)));
+    }
+  };
+
+  const renderProblemMarkdown = (md) => {
+    problemPanel.innerHTML = '';
+
+    const header = document.createElement('div');
+    header.className = 'grade-header';
+    const title = document.createElement('strong');
+    title.textContent = `問題文（第${number}問）`;
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'grade-close';
+    closeBtn.textContent = '閉じる';
+    closeBtn.addEventListener('click', () => {
+      problemPanel.hidden = true;
+    });
+    header.append(title, closeBtn);
+    problemPanel.append(header);
+
+    let currentUl = null;
+    for (const rawLine of md.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line) {
+        currentUl = null;
+        continue;
+      }
+      const headingMatch = /^(#{1,3})\s+(.*)$/.exec(line);
+      if (headingMatch) {
+        currentUl = null;
+        const level = headingMatch[1].length;
+        const h = document.createElement(`h${level}`);
+        appendInlineFormatted(h, headingMatch[2]);
+        problemPanel.append(h);
+        continue;
+      }
+      if (/^[-*]\s+/.test(line)) {
+        if (!currentUl) {
+          currentUl = document.createElement('ul');
+          problemPanel.append(currentUl);
+        }
+        const li = document.createElement('li');
+        appendInlineFormatted(li, line.replace(/^[-*]\s+/, ''));
+        currentUl.append(li);
+        continue;
+      }
+      currentUl = null;
+      const p = document.createElement('p');
+      appendInlineFormatted(p, line);
+      problemPanel.append(p);
+    }
+  };
+
+  const loadExerciseMeta = async () => {
+    if (cachedExerciseMd !== null) return cachedExerciseMd;
+    try {
+      const res = await fetch(`${exerciseUrl}?pagePath=${encodeURIComponent(location.pathname)}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.preview_href) {
+          previewLink.href = data.preview_href;
+          previewLink.hidden = false;
+        }
+        cachedExerciseMd = data.exercise_md || '';
+        return cachedExerciseMd;
+      }
+    } catch {
+      // サーバー未起動時は相対パスからフォールバック取得
+    }
+
+    const previewCandidate = `preview/${number}_${format}.html`;
+    try {
+      const headRes = await fetch(previewCandidate, { method: 'HEAD' });
+      if (headRes.ok) {
+        previewLink.href = previewCandidate;
+        previewLink.hidden = false;
+      }
+    } catch {
+      // ignore
+    }
+
+    try {
+      const mdRes = await fetch(`exercises/${number}.md`);
+      if (mdRes.ok) {
+        cachedExerciseMd = await mdRes.text();
+        return cachedExerciseMd;
+      }
+    } catch {
+      // ignore
+    }
+
+    cachedExerciseMd = '';
+    return cachedExerciseMd;
+  };
+
+  // ページ読み込み時に完成見本の有無だけ静かに確認
+  loadExerciseMeta();
+
+  problemBtn.addEventListener('click', async () => {
+    if (!problemPanel.hidden) {
+      problemPanel.hidden = true;
+      return;
+    }
+    const md = await loadExerciseMeta();
+    renderProblemMarkdown(md || '問題文ファイルを読み込めませんでした。');
+    problemPanel.hidden = false;
+  });
+
+  root.append(panel, askPanel, problemPanel);
   document.body.prepend(host);
 })();

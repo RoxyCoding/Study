@@ -1,0 +1,281 @@
+{
+  "version": 2,
+  "skills": {
+    "HTML::入門::見出しと段落": {
+      "lang": "HTML",
+      "stage": "入門",
+      "skill": "見出しと段落",
+      "items": {}
+    },
+    "HTML::入門::基本構造と画像・リンク": {
+      "lang": "HTML",
+      "stage": "入門",
+      "skill": "基本構造と画像・リンク",
+      "items": {}
+    },
+    "HTML::基礎::リスト": {
+      "lang": "HTML",
+      "stage": "基礎",
+      "skill": "リスト",
+      "items": {}
+    },
+    "HTML::基礎::ページ内・ページ間リンク": {
+      "lang": "HTML",
+      "stage": "基礎",
+      "skill": "ページ内・ページ間リンク",
+      "items": {}
+    },
+    "HTML::基礎::表": {
+      "lang": "HTML",
+      "stage": "基礎",
+      "skill": "表",
+      "items": {}
+    },
+    "HTML::基礎::フォーム": {
+      "lang": "HTML",
+      "stage": "基礎",
+      "skill": "フォーム",
+      "items": {}
+    },
+    "HTML::基礎::開閉要素・セマンティック構造": {
+      "lang": "HTML",
+      "stage": "基礎",
+      "skill": "開閉要素・セマンティック構造",
+      "items": {}
+    },
+    "HTML::応用::複数部品のページ構成": {
+      "lang": "HTML",
+      "stage": "応用",
+      "skill": "複数部品のページ構成",
+      "items": {}
+    },
+    "HTML::応用::アクセシビリティ基礎": {
+      "lang": "HTML",
+      "stage": "応用",
+      "skill": "アクセシビリティ基礎",
+      "items": {}
+    },
+    "HTML::応用::レスポンシブ向けマークアップ": {
+      "lang": "HTML",
+      "stage": "応用",
+      "skill": "レスポンシブ向けマークアップ",
+      "items": {}
+    },
+    "HTML::実践::要件からのHTML設計": {
+      "lang": "HTML",
+      "stage": "実践",
+      "skill": "要件からのHTML設計",
+      "items": {}
+    },
+    "HTML::実践::既存HTMLの修正・検証": {
+      "lang": "HTML",
+      "stage": "実践",
+      "skill": "既存HTMLの修正・検証",
+      "items": {}
+    },
+    "HTML::発展::仕様変更対応・構造リファクタリング": {
+      "lang": "HTML",
+      "stage": "発展",
+      "skill": "仕様変更対応・構造リファクタリング",
+      "items": {}
+    },
+    "HTML::発展::実務品質のコンポーネント設計": {
+      "lang": "HTML",
+      "stage": "発展",
+      "skill": "実務品質のコンポーネント設計",
+      "items": {}
+    },
+    "CSS::入門::要素セレクターと文字装飾": {
+      "lang": "CSS",
+      "stage": "入門",
+      "skill": "要素セレクターと文字装飾",
+      "items": {}
+    },
+    "CSS::入門::リンクの色と基本スタイル": {
+      "lang": "CSS",
+      "stage": "入門",
+      "skill": "リンクの色と基本スタイル",
+      "items": {}
+    },
+    "CSS::基礎::クラスセレクター": {
+      "lang": "CSS",
+      "stage": "基礎",
+      "skill": "クラスセレクター",
+      "items": {}
+    },
+    "CSS::基礎::枠線・余白・ボックスモデル": {
+      "lang": "CSS",
+      "stage": "基礎",
+      "skill": "枠線・余白・ボックスモデル",
+      "items": {}
+    },
+    "CSS::基礎::Flexbox": {
+      "lang": "CSS",
+      "stage": "基礎",
+      "skill": "Flexbox",
+      "items": {}
+    },
+    "CSS::基礎::Grid": {
+      "lang": "CSS",
+      "stage": "基礎",
+      "skill": "Grid",
+      "items": {}
+    },
+    "CSS::基礎::レスポンシブ対応": {
+      "lang": "CSS",
+      "stage": "基礎",
+      "skill": "レスポンシブ対応",
+      "items": {}
+    },
+    "CSS::基礎::表・フォームの装飾": {
+      "lang": "CSS",
+      "stage": "基礎",
+      "skill": "表・フォームの装飾",
+      "items": {}
+    },
+    "CSS::応用::状態変化・トランジション": {
+      "lang": "CSS",
+      "stage": "応用",
+      "skill": "状態変化・トランジション",
+      "items": {}
+    },
+    "CSS::応用::アニメーションと動き配慮": {
+      "lang": "CSS",
+      "stage": "応用",
+      "skill": "アニメーションと動き配慮",
+      "items": {}
+    },
+    "CSS::応用::複数レイアウトの組み合わせ・UI部品制作": {
+      "lang": "CSS",
+      "stage": "応用",
+      "skill": "複数レイアウトの組み合わせ・UI部品制作",
+      "items": {}
+    },
+    "CSS::実践::設計意図に沿ったスタイル設計": {
+      "lang": "CSS",
+      "stage": "実践",
+      "skill": "設計意図に沿ったスタイル設計",
+      "items": {}
+    },
+    "CSS::実践::不具合修正・崩れ調査": {
+      "lang": "CSS",
+      "stage": "実践",
+      "skill": "不具合修正・崩れ調査",
+      "items": {}
+    },
+    "CSS::発展::仕様変更に強いCSS設計・リファクタリング": {
+      "lang": "CSS",
+      "stage": "発展",
+      "skill": "仕様変更に強いCSS設計・リファクタリング",
+      "items": {}
+    },
+    "CSS::発展::CSSフレームワーク導入・カスタマイズ": {
+      "lang": "CSS",
+      "stage": "発展",
+      "skill": "CSSフレームワーク導入・カスタマイズ",
+      "items": {}
+    },
+    "Python::入門::print()と変数": {
+      "lang": "Python",
+      "stage": "入門",
+      "skill": "print()と変数",
+      "items": {}
+    },
+    "Python::入門::f文字列と型変換": {
+      "lang": "Python",
+      "stage": "入門",
+      "skill": "f文字列と型変換",
+      "items": {}
+    },
+    "Python::入門::標準入力と計算": {
+      "lang": "Python",
+      "stage": "入門",
+      "skill": "標準入力と計算",
+      "items": {}
+    },
+    "Python::入門::条件分岐": {
+      "lang": "Python",
+      "stage": "入門",
+      "skill": "条件分岐",
+      "items": {}
+    },
+    "Python::基礎::繰り返し": {
+      "lang": "Python",
+      "stage": "基礎",
+      "skill": "繰り返し",
+      "items": {}
+    },
+    "Python::基礎::リスト・辞書": {
+      "lang": "Python",
+      "stage": "基礎",
+      "skill": "リスト・辞書",
+      "items": {}
+    },
+    "Python::基礎::関数定義と戻り値": {
+      "lang": "Python",
+      "stage": "基礎",
+      "skill": "関数定義と戻り値",
+      "items": {}
+    },
+    "Python::基礎::ファイル読み書き": {
+      "lang": "Python",
+      "stage": "基礎",
+      "skill": "ファイル読み書き",
+      "items": {}
+    },
+    "Python::応用::例外処理": {
+      "lang": "Python",
+      "stage": "応用",
+      "skill": "例外処理",
+      "items": {}
+    },
+    "Python::応用::標準ライブラリ活用": {
+      "lang": "Python",
+      "stage": "応用",
+      "skill": "標準ライブラリ活用",
+      "items": {}
+    },
+    "Python::応用::複数機能の組み合わせ": {
+      "lang": "Python",
+      "stage": "応用",
+      "skill": "複数機能の組み合わせ",
+      "items": {}
+    },
+    "Python::応用::テストと境界値確認": {
+      "lang": "Python",
+      "stage": "応用",
+      "skill": "テストと境界値確認",
+      "items": {}
+    },
+    "Python::実践::要件整理とモジュール設計": {
+      "lang": "Python",
+      "stage": "実践",
+      "skill": "要件整理とモジュール設計",
+      "items": {}
+    },
+    "Python::実践::設定ファイル改ざん検知などの実務実装": {
+      "lang": "Python",
+      "stage": "実践",
+      "skill": "設定ファイル改ざん検知などの実務実装",
+      "items": {}
+    },
+    "Python::実践::既存コードの不具合修正・リファクタリング": {
+      "lang": "Python",
+      "stage": "実践",
+      "skill": "既存コードの不具合修正・リファクタリング",
+      "items": {}
+    },
+    "Python::発展::仕様変更対応・保守性改善": {
+      "lang": "Python",
+      "stage": "発展",
+      "skill": "仕様変更対応・保守性改善",
+      "items": {}
+    },
+    "Python::発展::自動化・検証手順の再現化": {
+      "lang": "Python",
+      "stage": "発展",
+      "skill": "自動化・検証手順の再現化",
+      "items": {}
+    }
+  }
+}

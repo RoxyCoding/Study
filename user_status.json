@@ -1,0 +1,17 @@
+{
+  "updated_at": "2026-12-09",
+  "condition": "普通",
+  "energy_level": 3,
+  "focus_level": 3,
+  "available_minutes": 60,
+  "preferred_pace": "通常",
+  "hint_preference": "標準",
+  "notes": "",
+  "options_guide": {
+    "condition": "好調 | 普通 | 疲れ気味 | 調子が悪い",
+    "energy_level": "1(低い)〜5(高い)",
+    "focus_level": "1(低い)〜5(高い)",
+    "preferred_pace": "軽め | 通常 | しっかり",
+    "hint_preference": "少なめ | 標準 | 優しめ"
+  }
+}
