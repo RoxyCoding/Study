@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第9問 display: inline-block と none の使い分け（穴埋め用）</title>
+  <link rel="stylesheet" href="../reset-css/reset.css">
+  <link rel="stylesheet" href="09_fill.css">
+  <script src="../exercise-navigation.js" defer data-previous="08_scratch.html" data-alternate="09_scratch.html" data-next="09_scratch.html"></script>
+</head>
+<body>
+  <h1>display: inline-block と none の使い分け</h1>
+
+  <section>
+    <h2>大問1　幅120pxのバッジを横に並べる</h2>
+    <span class="badge-box">正常</span>
+    <span class="badge-box">監視中</span>
+    <span class="badge-box">保護済</span>
+  </section>
+
+  <section>
+    <h2>大問2　高さと幅を指定したボタン風リンクを横に並べる</h2>
+    <a href="#top" class="btn-tile">確認</a>
+    <a href="#top" class="btn-tile">初期化</a>
+  </section>
+
+  <section>
+    <h2>大問3　デバッグ用メッセージを非表示にする</h2>
+    <p class="visible-msg">ユーザー向けの案内です。</p>
+    <p class="debug-msg">DEBUG: internal_token=abc123</p>
+  </section>
+
+  <section>
+    <h2>大問4　カード内で非表示にした項目が領域を残さないことを確認する</h2>
+    <div class="info-list">
+      <p class="info-item">1行目：表示されます</p>
+      <p class="info-item is-hidden">2行目：非表示になります</p>
+      <p class="info-item">3行目：上に詰めて表示されます</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>大問5　inline-block で高さをそろえたタブを並べる</h2>
+    <ul class="tab-bar">
+      <li class="tab-item">一般</li>
+      <li class="tab-item">音声</li>
+      <li class="tab-item">画面</li>
+    </ul>
+  </section>
+</body>
+</html>
