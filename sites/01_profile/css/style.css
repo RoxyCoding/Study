@@ -1,0 +1,19 @@
+.nav-logo img {
+    
+}
+
+.nav {
+    display: flex;
+}
+
+.nav-ul {
+    display: flex;
+}
+
+.nav-ul li {
+    margin: 0 10px 0 0;
+}
+
+.nav-ul li:last-child {
+    margin: 0 0 0 0;
+}

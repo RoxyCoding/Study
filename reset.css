@@ -11,3 +11,7 @@
 :where(button, input, select, textarea) {
   font: inherit;
 }
+
+li {
+  list-style: none
+}
