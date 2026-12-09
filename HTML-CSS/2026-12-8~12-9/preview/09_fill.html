@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>ラベル付きフォーム</title>
+  <link rel="stylesheet" href="../../reset-css/reset.css">
+  <link rel="stylesheet" href="examples.css">
+</head>
+<body class="exercise-09-fill">
+  <main>
+    <h1>ラベル付きフォーム</h1>
+
+    <section>
+      <h2>氏名のラベルを入力欄につなぐ</h2>
+      <form class="visit-form">
+        <div>
+          <label for="full-name">氏名</label>
+          <input id="full-name" type="text">
+        </div>
+        <button type="submit">申し込む</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>メール欄を必須にする</h2>
+      <form class="email-form">
+        <div>
+          <label for="email">メールアドレス</label>
+          <input id="email" type="email" required>
+        </div>
+        <button type="submit">登録する</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>任意の備考欄を作る</h2>
+      <form class="note-form">
+        <div>
+          <label for="visit-note">備考</label>
+          <input id="visit-note" type="text">
+        </div>
+        <button type="submit">確かめる</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>同伴者用の数値欄を追加する</h2>
+      <form class="count-form">
+        <div>
+          <label for="guest-count">同伴者数</label>
+          <input id="guest-count" type="number">
+        </div>
+        <button type="submit">確認する</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Tabキーで移動した欄に青い輪郭を付ける</h2>
+      <form class="focus-form">
+        <div>
+          <label for="member-number">会員番号</label>
+          <input id="member-number" type="text">
+        </div>
+        <button type="submit">照会する</button>
+      </form>
+    </section>
+  </main>
+  <footer class="preview-navigation">
+    <a href="index.html#exercise-09">完成見本一覧に戻る</a>
+  </footer>
+  <script>
+    document.addEventListener("submit", (event) => {
+      event.preventDefault();
+    });
+  </script>
+</body>
+</html>
