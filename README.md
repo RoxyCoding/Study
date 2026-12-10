@@ -17,4 +17,4 @@
 2026年12月10日
 
 ### 学習メモ
-- [学習まとめシート](https://docs.google.com/spreadsheets/d/1IFVbJmLHfQ_JaD3pDKPh5eBLnB_KPnyM4ICa4HEkMDk/edit?gid=0#gid=0)
+- [学習まとめシート](https://docs.google.com/spreadsheets/d/1IFVbJmLHfQ_JaD3pDKPh5eBLnB_KPnyM4ICa4HEkMDk/edit?usp=sharing)
