@@ -23,12 +23,18 @@
     display: flex;
 }
 
-.nav-ul li {
+.nav-li {
     margin: 0 30px 0 0;
+    font-size: 15px;
+    color: rgb(68, 68, 68);
 }
 
-.nav-ul li:last-child {
+.nav-li:last-child {
     margin: 0
+}
+
+.nav-li:hover {
+    opacity: 0.5;
 }
 
 .mainvisual img {
