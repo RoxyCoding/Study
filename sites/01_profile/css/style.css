@@ -1,5 +1,12 @@
+#header {
+    margin: 0 auto;
+}
+
+.header {
+    max-width: 960px;
+}
+
 .nav-logo {
-    width: 17px;
     padding: 6px 0;
     display: flex;
 }
@@ -10,7 +17,7 @@
 
 .nav {
     display: flex;
-    padding: 0 35px;
+    padding: 0 76px;
     justify-content: space-between;
     align-items: center;
 }
@@ -39,7 +46,6 @@
 
 .mainvisual img {
     width: 100%;
-    max-width: 100%;
     height: 600px;
     object-fit: cover;
 }
