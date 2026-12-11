@@ -1,11 +1,21 @@
 .nav-logo {
     width: 17px;
     padding: 6px 0;
+    display: flex;
+}
+
+.nav-li a {
+    margin-right: auto;
 }
 
 .nav {
     display: flex;
     padding: 0 35px;
+    justify-content: space-between;
+}
+
+.logo-img {
+    width: 120px;
 }
 
 .nav-ul {
@@ -14,6 +24,7 @@
 
 .nav-ul li {
     margin: 0 10px 0 0;
+
 }
 
 .nav-ul li:last-child {
