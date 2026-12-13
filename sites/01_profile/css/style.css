@@ -55,22 +55,23 @@
 
 #about {
     width: 100%;
-    max-width: 100px;
     margin: 0 auto;
 }
 
 .about {
-
+    text-align: center;
 }
 
 .about-g {
     display: flex;
+    justify-content: center;
 }
 
 .about-text {
     display: inline-block;
     border-bottom: 1px solid #000;
     font-size: 31px;
+    justify-content: center;
 }
 
 .about-icon img {
